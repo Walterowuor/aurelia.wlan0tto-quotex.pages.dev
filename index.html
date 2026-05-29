@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurelia House · Print on Demand</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <style>
+    :root {
+      --au-gold: #C9A84C;
+      --au-gold-light: #E8D5A3;
+      --au-gold-pale: #F7F0DC;
+      --au-black: #1A1512;
+      --au-charcoal: #2E2922;
+      --au-stone: #7A7267;
+      --au-cream: #FAF6EE;
+      --au-border: rgba(201,168,76,0.25);
+      --au-border-strong: rgba(201,168,76,0.5);
+      --au-white: #FFFFFF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100vh;
+      font-family: 'Jost', sans-serif;
+      background: var(--au-cream);
+      color: var(--au-black);
+    }
+
+    /* ── HEADER ── */
+    .au-header {
+      background: var(--au-charcoal);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--au-gold);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .au-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--au-gold);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .au-logo span { font-weight: 600; font-style: italic; }
+    .au-tagline { font-size: 10px; color: var(--au-gold-light); letter-spacing: 2px; text-transform: uppercase; opacity: 0.7; margin-top: 2px; }
+    .sheet-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--au-stone); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--au-gold); display: inline-block; transition: background 0.3s; }
+
+    /* ── NAV ── */
+    .nav-tabs {
+      display: flex;
+      background: var(--au-charcoal);
+      border-bottom: 1px solid var(--au-border);
+      padding: 0 32px;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      padding: 11px 20px;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--au-stone);
+      cursor: pointer;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: none;
+      font-family: 'Jost', sans-serif;
+      font-weight: 400;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .nav-tab.active { color: var(--au-gold); border-bottom-color: var(--au-gold); }
+    .nav-tab:hover { color: var(--au-gold-light); }
+
+    /* ── PANELS ── */
+    .panel { display: none; padding: 28px 32px; max-width: 1100px; margin: 0 auto; }
+    .panel.active { display: block; }
+
+    /* ── TYPOGRAPHY ── */
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--au-charcoal);
+      margin-bottom: 18px;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: var(--au-border); }
+
+    /* ── GRID ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* ── FORM ── */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--au-stone);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 13px;
+      background: var(--au-white);
+      border: 1px solid var(--au-border);
+      border-radius: 3px;
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      color: var(--au-black);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--au-gold); }
+
+    /* ── BUTTONS ── */
+    .btn-gold {
+      background: var(--au-gold);
+      color: var(--au-charcoal);
+      border: none;
+      padding: 11px 28px;
+      font-family: 'Jost', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+    .btn-gold:hover { background: #B8973D; }
+    .btn-outline {
+      background: transparent;
+      color: var(--au-gold);
+      border: 1px solid var(--au-gold);
+      padding: 10px 28px;
+      font-family: 'Jost', sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+    .btn-outline:hover { background: var(--au-gold-pale); }
+    .btn-sm {
+      padding: 4px 12px;
+      font-size: 10px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      border-radius: 2px;
+      font-family: 'Jost', sans-serif;
+      font-weight: 500;
+      border: none;
+      text-transform: uppercase;
+    }
+
+    /* ── ART GRID ── */
+    .art-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .art-card {
+      border: 1.5px solid var(--au-border);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--au-white);
+      overflow: hidden;
+    }
+    .art-card:hover { border-color: var(--au-gold); }
+    .art-card.selected { border-color: var(--au-gold); border-width: 2px; box-shadow: 0 0 0 3px var(--au-gold-pale); }
+    .art-thumb { height: 90px; display: flex; align-items: center; justify-content: center; font-size: 30px; background: #FAFAF8; }
+    .art-card.selected .art-thumb { background: var(--au-gold-pale); }
+    .art-info { padding: 8px 10px; border-top: 1px solid var(--au-border); }
+    .art-name { font-size: 12px; font-weight: 500; color: var(--au-black); }
+    .art-base { font-size: 10px; color: var(--au-stone); margin-top: 2px; }
+
+    /* ── MARKUP CONTROL ── */
+    .markup-control {
+      background: var(--au-gold-pale);
+      border: 1px solid var(--au-border-strong);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .markup-control .markup-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--au-stone);
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .markup-control .markup-label span { color: var(--au-gold); font-size: 15px; font-weight: 500; letter-spacing: 0; }
+    .markup-control input[type=range] { width: 100%; accent-color: var(--au-gold); }
+
+    /* ── QUOTE SUMMARY ── */
+    .quote-summary {
+      background: var(--au-charcoal);
+      border-radius: 4px;
+      padding: 20px 24px;
+      margin-top: 20px;
+      border: 1px solid var(--au-border);
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 13px;
+      color: var(--au-gold-light);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row.total {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 23px;
+      font-weight: 500;
+      color: var(--au-gold);
+      padding-top: 12px;
+      margin-top: 4px;
+      border-top: 1px solid var(--au-border);
+    }
+
+    /* ── SECRET PROFIT ── */
+    .profit-badge {
+      background: var(--au-charcoal);
+      border: 1px solid var(--au-border);
+      border-radius: 3px;
+      padding: 7px 16px;
+      font-size: 12px;
+      color: var(--au-stone);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      user-select: none;
+    }
+    .secret-profit {
+      background: var(--au-charcoal);
+      border: 1px solid var(--au-border-strong);
+      border-radius: 4px;
+      padding: 14px 18px;
+      margin-top: 12px;
+      display: none;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      color: var(--au-gold);
+    }
+    .secret-profit .secret-label {
+      font-family: 'Jost', sans-serif;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--au-stone);
+      margin-bottom: 6px;
+    }
+
+    /* ── PIPELINE / SALES ── */
+    .revenue-highlight {
+      background: var(--au-charcoal);
+      border-radius: 4px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      display: flex;
+      gap: 0;
+      align-items: stretch;
+      border: 1px solid var(--au-border);
+      flex-wrap: wrap;
+    }
+    .rev-item {
+      flex: 1;
+      min-width: 120px;
+      padding: 0 20px;
+      border-right: 1px solid var(--au-border);
+    }
+    .rev-item:first-child { padding-left: 0; }
+    .rev-item:last-child { border-right: none; }
+    .rev-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--au-gold-light); margin-bottom: 5px; }
+    .rev-val { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--au-gold); font-weight: 500; }
+    .rev-val.green { color: #5DCAA5; }
+
+    .pipeline-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .pipeline-card {
+      flex: 1;
+      min-width: 100px;
+      background: var(--au-white);
+      border: 1px solid var(--au-border);
+      border-radius: 4px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .pipeline-card .pnum { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 500; }
+    .pipeline-card .plabel { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--au-stone); margin-top: 3px; }
+    .pipeline-card .pamount { font-size: 11px; color: var(--au-stone); margin-top: 2px; }
+    .pnum.c-quote { color: var(--au-stone); }
+    .pnum.c-approved { color: #3B6D11; }
+    .pnum.c-invoiced { color: #7A6020; }
+    .pnum.c-paid { color: #0F6E56; }
+
+    /* ── LOGS TABLE ── */
+    .table-wrap { overflow-x: auto; border-radius: 4px; border: 1px solid var(--au-border); }
+    .logs-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .logs-table th {
+      padding: 9px 12px;
+      background: var(--au-charcoal);
+      color: var(--au-gold-light);
+      text-align: left;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .logs-table td { padding: 9px 12px; border-bottom: 1px solid var(--au-border); color: var(--au-black); vertical-align: middle; }
+    .logs-table tr:last-child td { border-bottom: none; }
+    .logs-table tr:hover td { background: var(--au-gold-pale); }
+
+    .status-select {
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: 1px solid var(--au-border);
+      border-radius: 2px;
+      padding: 3px 7px;
+      font-family: 'Jost', sans-serif;
+      cursor: pointer;
+    }
+    .s-quote    { background: #F1EFE8; color: #5F5E5A; }
+    .s-approved { background: #EAF3DE; color: #3B6D11; }
+    .s-invoiced { background: #F7F0DC; color: #7A6020; }
+    .s-paid     { background: #E1F5EE; color: #0F6E56; }
+    .s-cancelled{ background: #FCEBEB; color: #A32D2D; }
+
+    /* ── INVOICE ── */
+    .invoice-preview {
+      background: var(--au-white);
+      border: 1px solid var(--au-border);
+      border-radius: 4px;
+      padding: 36px;
+    }
+    .inv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--au-gold);
+    }
+    .inv-brand { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 300; color: var(--au-charcoal); letter-spacing: 4px; text-transform: uppercase; }
+    .inv-brand em { font-style: italic; font-weight: 600; color: var(--au-gold); }
+    .inv-sub { font-size: 11px; letter-spacing: 2px; color: var(--au-stone); text-transform: uppercase; margin-top: 4px; }
+    .inv-meta { text-align: right; }
+    .inv-number { font-size: 18px; font-weight: 500; color: var(--au-black); }
+    .inv-date { font-size: 12px; color: var(--au-stone); margin-top: 3px; }
+    .inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 26px; }
+    .inv-party-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--au-gold); margin-bottom: 6px; }
+    .inv-party-name { font-size: 14px; font-weight: 500; color: var(--au-black); }
+    .inv-party-detail { font-size: 12px; color: var(--au-stone); line-height: 1.7; margin-top: 3px; }
+    .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 22px; font-size: 13px; }
+    .inv-table th { padding: 9px 12px; background: var(--au-charcoal); color: var(--au-gold-light); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; font-weight: 400; text-align: left; }
+    .inv-table td { padding: 11px 12px; border-bottom: 1px solid rgba(201,168,76,0.12); }
+    .inv-totals { margin-left: auto; width: 260px; }
+    .inv-total-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; color: var(--au-stone); }
+    .inv-total-row.grand { font-size: 18px; font-weight: 500; color: var(--au-charcoal); padding-top: 11px; border-top: 1px solid var(--au-gold); margin-top: 6px; }
+    .inv-sig { margin-top: 36px; display: flex; gap: 48px; }
+    .inv-sig-block { flex: 1; }
+    .inv-sig-line { border-bottom: 1px solid var(--au-charcoal); height: 36px; margin-bottom: 6px; }
+    .inv-sig-label { font-size: 10px; color: var(--au-stone); letter-spacing: 1.5px; text-transform: uppercase; }
+    .inv-footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--au-border); font-size: 10px; color: var(--au-stone); text-align: center; letter-spacing: 1.5px; text-transform: uppercase; line-height: 2; }
+    .inv-powered { font-size: 9px; letter-spacing: 2px; color: var(--au-gold); }
+
+    /* ── CONFIG ── */
+    .config-section { background: var(--au-white); border: 1px solid var(--au-border); border-radius: 4px; padding: 20px; margin-bottom: 16px; }
+    .config-title { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--au-stone); margin-bottom: 14px; font-weight: 500; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--au-charcoal);
+      color: var(--au-gold);
+      border: 1px solid var(--au-border);
+      padding: 12px 22px;
+      border-radius: 3px;
+      font-size: 13px;
+      font-family: 'Jost', sans-serif;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.3s;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ── PRINT ── */
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; top: 0; left: 0; width: 100%; padding: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- HEADER -->
+<header class="au-header">
+  <div>
+    <div class="au-logo">Aur<span>elia</span> House</div>
+    <div class="au-tagline">Print on Demand · Quoting & Sales System</div>
+  </div>
+  <div class="sheet-status">
+    <span class="dot" id="sheet-dot" style="background:var(--au-gold)"></span>
+    <span id="sheet-status-text">Sheets: not connected</span>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('quote',this)">New Quote</button>
+  <button class="nav-tab" onclick="switchTab('invoice',this)">Invoice</button>
+  <button class="nav-tab" onclick="switchTab('sales',this)">Sales Pipeline</button>
+  <button class="nav-tab" onclick="switchTab('config',this)">Settings</button>
+</nav>
+
+<!-- ══════════════ QUOTE PANEL ══════════════ -->
+<section class="panel active" id="panel-quote">
+  <div class="section-title">Select Artwork</div>
+  <div class="art-grid" id="art-grid"></div>
+
+  <div class="section-title">Client & Order</div>
+  <div class="grid-2">
+    <div class="field"><label>Client Name</label><input id="q-client" placeholder="e.g. Amina Wanjiru" /></div>
+    <div class="field"><label>Client Email / Phone</label><input id="q-email" placeholder="amina@email.com" /></div>
+  </div>
+  <div class="grid-3">
+    <div class="field">
+      <label>Print Size</label>
+      <select id="q-size" onchange="updateQuote()">
+        <option>A4 — 21×29.7cm</option>
+        <option>A3 — 29.7×42cm</option>
+        <option>A2 — 42×59.4cm</option>
+        <option>60×90cm</option>
+        <option>Custom</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Medium</label>
+      <select id="q-medium" onchange="updateQuote()">
+        <option>Matte Paper</option>
+        <option>Gloss Paper</option>
+        <option>Canvas</option>
+        <option>Acrylic Glass</option>
+        <option>Fine Art Paper</option>
+      </select>
+    </div>
+    <div class="field"><label>Quantity</label><input id="q-qty" type="number" value="1" min="1" onchange="updateQuote()" /></div>
+  </div>
+
+  <div class="section-title">Capital Variables</div>
+  <div class="grid-3">
+    <div class="field"><label>Print Cost (KES)</label><input id="q-print" type="number" placeholder="0" oninput="updateQuote()" /></div>
+    <div class="field"><label>Framing / Mounting (KES)</label><input id="q-frame" type="number" placeholder="0" oninput="updateQuote()" /></div>
+    <div class="field"><label>Packaging (KES)</label><input id="q-pack" type="number" placeholder="0" oninput="updateQuote()" /></div>
+  </div>
+  <div class="grid-3">
+    <div class="field"><label>Delivery (KES)</label><input id="q-delivery" type="number" placeholder="0" oninput="updateQuote()" /></div>
+    <div class="field"><label>Artist Licensing (KES)</label><input id="q-license" type="number" placeholder="0" oninput="updateQuote()" /></div>
+    <div class="field"><label>Other Costs (KES)</label><input id="q-other" type="number" placeholder="0" oninput="updateQuote()" /></div>
+  </div>
+
+  <div class="markup-control">
+    <div class="markup-label">Markup <span id="markup-pct">45%</span></div>
+    <input type="range" id="markup-slider" min="5" max="200" value="45" step="1" oninput="updateMarkup(this.value)" />
+  </div>
+
+  <div class="quote-summary">
+    <div class="summary-row"><span>Total Capital Cost</span><span id="s-capital">KES 0</span></div>
+    <div class="summary-row"><span>Markup Amount</span><span id="s-markup">KES 0</span></div>
+    <div class="summary-row"><span>VAT (16%)</span><span id="s-vat">KES 0</span></div>
+    <div class="summary-row total"><span>Client Quote</span><span id="s-total">KES 0</span></div>
+  </div>
+
+  <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <button class="btn-gold" onclick="saveQuote()"><i class="ti ti-device-floppy"></i> Save Quote</button>
+    <button class="btn-outline" onclick="generateInvoice()"><i class="ti ti-file-invoice"></i> Generate Invoice</button>
+    <div class="profit-badge" onclick="toggleProfit()"><i class="ti ti-eye-off"></i> View Margin</div>
+  </div>
+
+  <div class="secret-profit" id="secret-profit">
+    <div class="secret-label">Confidential — not shown to client</div>
+    Net Profit: <strong id="secret-net">KES 0</strong> &nbsp;·&nbsp; Margin: <strong id="secret-margin">0%</strong>
+  </div>
+</section>
+
+<!-- ══════════════ INVOICE PANEL ══════════════ -->
+<section class="panel" id="panel-invoice">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+    <div class="section-title" style="margin-bottom:0;flex:1">Invoice Preview</div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-gold" onclick="printInvoice()"><i class="ti ti-printer"></i> Print Invoice</button>
+    </div>
+  </div>
+  <div id="print-area">
+    <div class="invoice-preview" id="invoice-preview">
+      <div style="text-align:center;color:var(--au-stone);padding:60px;font-size:15px;font-family:'Cormorant Garamond',serif;font-style:italic;">
+        Build a quote first, then click "Generate Invoice" to preview it here.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SALES PIPELINE ══════════════ -->
+<section class="panel" id="panel-sales">
+  <div class="revenue-highlight">
+    <div class="rev-item"><div class="rev-label">Total Quoted</div><div class="rev-val" id="rv-quoted">KES 0</div></div>
+    <div class="rev-item"><div class="rev-label">Approved</div><div class="rev-val" id="rv-approved">KES 0</div></div>
+    <div class="rev-item"><div class="rev-label">Invoiced</div><div class="rev-val" id="rv-invoiced">KES 0</div></div>
+    <div class="rev-item"><div class="rev-label">Collected</div><div class="rev-val green" id="rv-paid">KES 0</div></div>
+    <div class="rev-item"><div class="rev-label">Net Profit In</div><div class="rev-val green" id="rv-profit">KES 0</div></div>
+  </div>
+
+  <div class="pipeline-bar">
+    <div class="pipeline-card"><div class="pnum c-quote" id="p-quote">0</div><div class="plabel">Quoted</div><div class="pamount" id="pa-quote">KES 0</div></div>
+    <div class="pipeline-card"><div class="pnum c-approved" id="p-approved">0</div><div class="plabel">Approved</div><div class="pamount" id="pa-approved">KES 0</div></div>
+    <div class="pipeline-card"><div class="pnum c-invoiced" id="p-invoiced">0</div><div class="plabel">Invoiced</div><div class="pamount" id="pa-invoiced">KES 0</div></div>
+    <div class="pipeline-card"><div class="pnum c-paid" id="p-paid">0</div><div class="plabel">Paid</div><div class="pamount" id="pa-paid">KES 0</div></div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+    <div class="section-title" style="margin-bottom:0;flex:1">All Orders</div>
+    <button class="btn-outline" onclick="exportToSheets()"><i class="ti ti-table-export"></i> Sync All to Sheets</button>
+  </div>
+
+  <div class="table-wrap">
+    <table class="logs-table">
+      <thead><tr>
+        <th>#</th><th>Date</th><th>Client</th><th>Art</th>
+        <th>Size</th><th>Capital</th><th>Quote Total</th><th>Status</th><th>Action</th>
+      </tr></thead>
+      <tbody id="logs-body"><tr><td colspan="9" style="text-align:center;padding:32px;color:var(--au-stone);font-style:italic;font-family:'Cormorant Garamond',serif;">No quotes yet. Start from New Quote.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════ SETTINGS PANEL ══════════════ -->
+<section class="panel" id="panel-config">
+  <div class="section-title">Configuration</div>
+
+  <div class="config-section">
+    <div class="config-title">Google Sheets Backend</div>
+    <div class="field"><label>Apps Script Web App URL</label>
+      <input id="cfg-sheet-url" placeholder="https://script.google.com/macros/s/YOUR_ID/exec" />
+    </div>
+    <div class="field"><label>Sheet Tab Name</label><input id="cfg-sheet-name" value="QuoteLog" /></div>
+    <button class="btn-gold" onclick="saveSheetConfig()">Connect Sheets</button>
+    <div id="sheet-test-result" style="margin-top:10px;font-size:12px;color:var(--au-stone);"></div>
+  </div>
+
+  <div class="config-section">
+    <div class="config-title">Business Details (printed on invoices)</div>
+    <div class="grid-2">
+      <div class="field"><label>Business Name</label><input id="cfg-biz" value="Aurelia House" /></div>
+      <div class="field"><label>Tagline</label><input id="cfg-tagline" value="Curated Art · Print on Demand" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Email</label><input id="cfg-email" value="hello@aurelia.verdetechinnovations.org" /></div>
+      <div class="field"><label>Phone</label><input id="cfg-phone" value="+254 700 000 000" /></div>
+    </div>
+    <div class="field"><label>Address</label><input id="cfg-addr" value="Nairobi, Kenya" /></div>
+  </div>
+
+  <div class="config-section">
+    <div class="config-title">Artwork Catalogue</div>
+    <div id="art-catalogue"></div>
+    <button class="btn-outline" onclick="addArt()" style="margin-top:12px"><i class="ti ti-plus"></i> Add Artwork</button>
+  </div>
+
+  <button class="btn-gold" onclick="saveConfig()"><i class="ti ti-device-floppy"></i> Save All Settings</button>
+</section>
+
+<script>
+  /* ── DATA ── */
+  const defaultArts = [
+    {id:'ART001',name:'Ancestral Bloom',emoji:'🌺',basePrice:1200,category:'Botanical'},
+    {id:'ART002',name:'Kente Radiance',emoji:'🟡',basePrice:1800,category:'Abstract'},
+    {id:'ART003',name:'Nairobi Dusk',emoji:'🌇',basePrice:1500,category:'Urban'},
+    {id:'ART004',name:'Rift Valley Dawn',emoji:'🌄',basePrice:2000,category:'Landscape'},
+    {id:'ART005',name:'Adinkra Gold',emoji:'✦',basePrice:2200,category:'Symbolic'},
+    {id:'ART006',name:'Coastal Memory',emoji:'🌊',basePrice:1600,category:'Coastal'},
+  ];
+
+  const STATUSES = ['quote','approved','invoiced','paid','cancelled'];
+  const STATUS_BG    = {quote:'#F1EFE8',approved:'#EAF3DE',invoiced:'#F7F0DC',paid:'#E1F5EE',cancelled:'#FCEBEB'};
+  const STATUS_COLOR = {quote:'#5F5E5A',approved:'#3B6D11',invoiced:'#7A6020',paid:'#0F6E56',cancelled:'#A32D2D'};
+
+  let arts   = JSON.parse(localStorage.getItem('au_arts')   || 'null') || defaultArts;
+  let logs   = JSON.parse(localStorage.getItem('au_logs')   || '[]');
+  let config = JSON.parse(localStorage.getItem('au_config') || 'null') || {
+    sheetUrl:'', sheetName:'QuoteLog',
+    biz:'Aurelia House', tagline:'Curated Art · Print on Demand',
+    email:'hello@aurelia.verdetechinnovations.org', phone:'+254 700 000 000', addr:'Nairobi, Kenya'
+  };
+
+  let selectedArt  = null;
+  let currentQuote = null;
+  let quoteCounter = parseInt(localStorage.getItem('au_qnum') || '1000');
+
+  /* ── HELPERS ── */
+  const fmt = v => 'KES ' + Math.round(v).toLocaleString('en');
+  const n   = id => parseFloat(document.getElementById(id)?.value || 0) || 0;
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  /* ── TABS ── */
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (tab === 'sales')  renderSales();
+    if (tab === 'config') { renderCatalogue(); loadConfigFields(); }
+  }
+
+  /* ── ARTS ── */
+  function renderArts() {
+    document.getElementById('art-grid').innerHTML = arts.map(a => `
+      <div class="art-card ${selectedArt?.id === a.id ? 'selected' : ''}" onclick="selectArt('${a.id}')">
+        <div class="art-thumb">${a.emoji}</div>
+        <div class="art-info">
+          <div class="art-name">${a.name}</div>
+          <div class="art-base">Base: KES ${a.basePrice.toLocaleString()}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  function selectArt(id) {
+    selectedArt = arts.find(a => a.id === id);
+    renderArts();
+    updateQuote();
+  }
+
+  /* ── QUOTE CALC ── */
+  function updateMarkup(v) {
+    document.getElementById('markup-pct').textContent = v + '%';
+    updateQuote();
+  }
+
+  function updateQuote() {
+    const qty      = n('q-qty') || 1;
+    const capital  = (n('q-print') + n('q-frame') + n('q-pack') + n('q-delivery') + n('q-license') + n('q-other')) * qty;
+    const mpct     = parseInt(document.getElementById('markup-slider').value) / 100;
+    const markup   = capital * mpct;
+    const subtotal = capital + markup;
+    const vat      = subtotal * 0.16;
+    const total    = subtotal + vat;
+    const margin   = total > 0 ? ((markup / total) * 100).toFixed(1) : '0';
+
+    document.getElementById('s-capital').textContent = fmt(capital);
+    document.getElementById('s-markup').textContent  = fmt(markup);
+    document.getElementById('s-vat').textContent     = fmt(vat);
+    document.getElementById('s-total').textContent   = fmt(total);
+    document.getElementById('secret-net').textContent    = fmt(markup);
+    document.getElementById('secret-margin').textContent = margin + '%';
+
+    currentQuote = { capital, markup, vat, total, netProfit: markup, markupPct: document.getElementById('markup-slider').value };
+  }
+
+  function toggleProfit() {
+    const el = document.getElementById('secret-profit');
+    el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  }
+
+  /* ── SAVE QUOTE ── */
+  function saveQuote() {
+    if (!currentQuote || currentQuote.capital === 0) { toast('Enter at least one cost variable first.'); return; }
+    quoteCounter++;
+    localStorage.setItem('au_qnum', quoteCounter);
+    const entry = {
+      id: 'QT-' + quoteCounter,
+      date: new Date().toLocaleDateString('en-GB'),
+      client: document.getElementById('q-client').value || 'Walk-in',
+      email: document.getElementById('q-email').value || '',
+      art: selectedArt ? selectedArt.name : '—',
+      artEmoji: selectedArt ? selectedArt.emoji : '🖼️',
+      size: document.getElementById('q-size').value,
+      medium: document.getElementById('q-medium').value,
+      qty: n('q-qty') || 1,
+      capital: Math.round(currentQuote.capital),
+      markupPct: currentQuote.markupPct,
+      total: Math.round(currentQuote.total),
+      netProfit: Math.round(currentQuote.netProfit),
+      status: 'quote'
+    };
+    logs.unshift(entry);
+    localStorage.setItem('au_logs', JSON.stringify(logs));
+    toast('✓ Quote ' + entry.id + ' saved.');
+    if (config.sheetUrl) syncToSheet(entry);
+  }
+
+  /* ── STATUS UPDATE ── */
+  function updateStatus(id, newStatus) {
+    const entry = logs.find(l => l.id === id);
+    if (entry) {
+      entry.status = newStatus;
+      localStorage.setItem('au_logs', JSON.stringify(logs));
+      renderSales();
+      if (config.sheetUrl) syncToSheet(entry);
+    }
+  }
+
+  /* ── SALES PIPELINE ── */
+  function renderSales() {
+    const totals = {}, counts = {};
+    STATUSES.forEach(s => { totals[s] = 0; counts[s] = 0; });
+    let paidProfit = 0, totalQuoted = 0;
+    logs.forEach(l => {
+      counts[l.status] = (counts[l.status] || 0) + 1;
+      totals[l.status] = (totals[l.status] || 0) + l.total;
+      totalQuoted += l.total;
+      if (l.status === 'paid') paidProfit += l.netProfit;
+    });
+
+    document.getElementById('rv-quoted').textContent   = fmt(totalQuoted);
+    document.getElementById('rv-approved').textContent = fmt(totals.approved || 0);
+    document.getElementById('rv-invoiced').textContent = fmt(totals.invoiced || 0);
+    document.getElementById('rv-paid').textContent     = fmt(totals.paid || 0);
+    document.getElementById('rv-profit').textContent   = fmt(paidProfit);
+
+    ['quote','approved','invoiced','paid'].forEach(s => {
+      document.getElementById('p-'  + s).textContent = counts[s] || 0;
+      document.getElementById('pa-' + s).textContent = fmt(totals[s] || 0);
+    });
+
+    const tbody = document.getElementById('logs-body');
+    if (!logs.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--au-stone);font-style:italic;font-family:\'Cormorant Garamond\',serif;">No quotes yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = logs.map(l => `
+      <tr>
+        <td style="color:var(--au-gold);font-weight:500;white-space:nowrap">${l.id}</td>
+        <td style="white-space:nowrap">${l.date}</td>
+        <td>${l.client}</td>
+        <td>${l.artEmoji || ''} ${l.art}</td>
+        <td style="white-space:nowrap">${l.size}</td>
+        <td style="white-space:nowrap">KES ${l.capital.toLocaleString()}</td>
+        <td style="font-weight:500;white-space:nowrap">KES ${l.total.toLocaleString()}</td>
+        <td>
+          <select class="status-select s-${l.status}"
+            style="background:${STATUS_BG[l.status]};color:${STATUS_COLOR[l.status]}"
+            onchange="updateStatus('${l.id}',this.value)">
+            ${STATUSES.map(s => `<option value="${s}" ${s===l.status?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('')}
+          </select>
+        </td>
+        <td>
+          <button class="btn-sm" style="background:var(--au-gold-pale);color:var(--au-charcoal)"
+            onclick="loadQuoteForInvoice('${l.id}')">Invoice</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function loadQuoteForInvoice(id) {
+    const e = logs.find(l => l.id === id);
+    if (!e) return;
+    currentQuote = { capital: e.capital, markup: e.netProfit, vat: e.total - (e.capital + e.netProfit), total: e.total, netProfit: e.netProfit, markupPct: e.markupPct };
+    document.getElementById('q-client').value = e.client;
+    document.getElementById('q-email').value  = e.email;
+    selectedArt = { name: e.art, emoji: e.artEmoji || '🖼️' };
+    generateInvoice(e.id);
+  }
+
+  /* ── INVOICE ── */
+  function generateInvoice(refId) {
+    if (!currentQuote) { toast('Build a quote first.'); return; }
+    const invNum  = refId || ('AH-INV-' + Date.now().toString().slice(-6));
+    const today   = new Date().toLocaleDateString('en-GB', { year:'numeric', month:'long', day:'numeric' });
+    const client  = document.getElementById('q-client').value || 'Valued Client';
+    const artName = selectedArt ? selectedArt.name : 'Print Art';
+    const artEmoji= selectedArt ? selectedArt.emoji : '🖼️';
+    const size    = document.getElementById('q-size').value;
+    const medium  = document.getElementById('q-medium').value;
+    const qty     = n('q-qty') || 1;
+
+    document.getElementById('invoice-preview').innerHTML = `
+      <div class="inv-header">
+        <div>
+          <div class="inv-brand">Aur<em>elia</em> House</div>
+          <div class="inv-sub">${config.tagline}</div>
+        </div>
+        <div class="inv-meta">
+          <div class="inv-number">${invNum}</div>
+          <div class="inv-date">${today}</div>
+        </div>
+      </div>
+      <div class="inv-parties">
+        <div>
+          <div class="inv-party-label">From</div>
+          <div class="inv-party-name">${config.biz}</div>
+          <div class="inv-party-detail">${config.email}<br>${config.phone}<br>${config.addr}</div>
+        </div>
+        <div>
+          <div class="inv-party-label">Billed To</div>
+          <div class="inv-party-name">${client}</div>
+          <div class="inv-party-detail">${document.getElementById('q-email').value || ''}</div>
+        </div>
+      </div>
+      <table class="inv-table">
+        <thead><tr>
+          <th>Description</th><th>Medium</th><th>Size</th>
+          <th style="text-align:center">Qty</th><th style="text-align:right">Amount</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>${artEmoji} ${artName}</strong><br>
+              <span style="font-size:11px;color:var(--au-stone)">Print on Demand — Archival Quality</span></td>
+            <td>${medium}</td><td>${size}</td>
+            <td style="text-align:center">${qty}</td>
+            <td style="text-align:right">KES ${Math.round(currentQuote.capital + currentQuote.markup).toLocaleString()}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="inv-totals">
+        <div class="inv-total-row"><span>Subtotal</span><span>KES ${Math.round(currentQuote.capital + currentQuote.markup).toLocaleString()}</span></div>
+        <div class="inv-total-row"><span>VAT (16%)</span><span>KES ${Math.round(currentQuote.vat).toLocaleString()}</span></div>
+        <div class="inv-total-row grand"><span>Total Due</span><span>KES ${Math.round(currentQuote.total).toLocaleString()}</span></div>
+      </div>
+      <div class="inv-sig">
+        <div class="inv-sig-block"><div class="inv-sig-line"></div><div class="inv-sig-label">Authorised Signature</div></div>
+        <div class="inv-sig-block"><div class="inv-sig-line"></div><div class="inv-sig-label">Client Signature</div></div>
+      </div>
+      <div class="inv-footer">
+        Thank you for choosing Aurelia House · Payment due within 7 days
+        <div class="inv-powered">Powered by aurelia.verdetechinnovations.org · wlan0tton</div>
+      </div>`;
+
+    switchTab('invoice', document.querySelectorAll('.nav-tab')[1]);
+  }
+
+  function printInvoice() {
+    window.print();
+  }
+
+  /* ── SHEETS SYNC ── */
+  async function syncToSheet(entry) {
+    if (!config.sheetUrl) return;
+    try {
+      await fetch(config.sheetUrl, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sheet: config.sheetName, row: entry })
+      });
+    } catch(e) { console.warn('Sheets sync:', e); }
+  }
+
+  function exportToSheets() {
+    if (!config.sheetUrl) { toast('Add your Apps Script URL in Settings first.'); return; }
+    logs.forEach(entry => syncToSheet(entry));
+    toast('Syncing ' + logs.length + ' entries to Google Sheets…');
+  }
+
+  /* ── CONFIG ── */
+  function saveSheetConfig() {
+    config.sheetUrl  = document.getElementById('cfg-sheet-url').value.trim();
+    config.sheetName = document.getElementById('cfg-sheet-name').value.trim();
+    localStorage.setItem('au_config', JSON.stringify(config));
+    if (config.sheetUrl) {
+      document.getElementById('sheet-dot').style.background = '#4CAF50';
+      document.getElementById('sheet-status-text').textContent = 'Sheets: connected';
+      document.getElementById('sheet-test-result').textContent = '✓ URL saved. Logs sync on every save and status change.';
+    }
+    toast('✓ Sheets configuration saved.');
+  }
+
+  function loadConfigFields() {
+    document.getElementById('cfg-sheet-url').value  = config.sheetUrl || '';
+    document.getElementById('cfg-sheet-name').value = config.sheetName || 'QuoteLog';
+    document.getElementById('cfg-biz').value     = config.biz;
+    document.getElementById('cfg-tagline').value = config.tagline;
+    document.getElementById('cfg-email').value   = config.email;
+    document.getElementById('cfg-phone').value   = config.phone;
+    document.getElementById('cfg-addr').value    = config.addr;
+  }
+
+  function saveConfig() {
+    config.biz     = document.getElementById('cfg-biz').value;
+    config.tagline = document.getElementById('cfg-tagline').value;
+    config.email   = document.getElementById('cfg-email').value;
+    config.phone   = document.getElementById('cfg-phone').value;
+    config.addr    = document.getElementById('cfg-addr').value;
+    localStorage.setItem('au_config', JSON.stringify(config));
+    toast('✓ Settings saved.');
+  }
+
+  /* ── CATALOGUE ── */
+  function renderCatalogue() {
+    document.getElementById('art-catalogue').innerHTML = arts.map((a, i) => `
+      <div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--au-border);">
+        <span style="font-size:22px">${a.emoji}</span>
+        <input value="${a.name}" onchange="arts[${i}].name=this.value;saveArts()"
+          style="flex:1;padding:6px 10px;border:1px solid var(--au-border);border-radius:3px;font-size:13px;" />
+        <input type="number" value="${a.basePrice}" placeholder="Base KES"
+          onchange="arts[${i}].basePrice=parseInt(this.value)||0;saveArts()"
+          style="width:100px;padding:6px 10px;border:1px solid var(--au-border);border-radius:3px;font-size:13px;" />
+        <button onclick="removeArt(${i})"
+          style="background:none;border:none;color:#E24B4A;cursor:pointer;font-size:20px;line-height:1;padding:0 4px;">×</button>
+      </div>`).join('');
+  }
+
+  function addArt() {
+    arts.push({ id: 'ART' + (arts.length + 1).toString().padStart(3,'0'), name: 'New Artwork', emoji: '🖼️', basePrice: 1000, category: 'General' });
+    saveArts(); renderCatalogue(); renderArts();
+  }
+
+  function removeArt(i) { arts.splice(i, 1); saveArts(); renderCatalogue(); renderArts(); }
+  function saveArts()   { localStorage.setItem('au_arts', JSON.stringify(arts)); }
+
+  /* ── INIT ── */
+  loadConfigFields();
+  renderArts();
+  updateQuote();
+  if (config.sheetUrl) {
+    document.getElementById('sheet-dot').style.background = '#4CAF50';
+    document.getElementById('sheet-status-text').textContent = 'Sheets: connected';
+  }
+</script>
+</body>
+</html>

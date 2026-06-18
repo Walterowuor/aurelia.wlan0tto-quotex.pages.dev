@@ -6,6 +6,8 @@
   <title>Aurelia House · Print on Demand</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <style>
     :root {
       --au-gold: #C9A84C;
@@ -41,6 +43,9 @@
       top: 0;
       z-index: 100;
     }
+    .au-brand-lockup { display: flex; align-items: center; gap: 12px; }
+    .au-emblem { height: 40px; width: auto; display: block; }
+    .inv-emblem { height: 56px; width: auto; display: block; }
     .au-logo {
       font-family: 'Cormorant Garamond', serif;
       font-size: 22px;
@@ -420,11 +425,35 @@
     }
     #toast.show { opacity: 1; transform: translateY(0); }
 
-    /* ── PRINT ── */
+    /* ── PRINT (ink-friendly: dark text on white, no heavy fills) ── */
     @media print {
       body * { visibility: hidden; }
       #print-area, #print-area * { visibility: visible; }
       #print-area { position: absolute; top: 0; left: 0; width: 100%; padding: 48px; }
+
+      #print-area .invoice-preview { border: none; padding: 0; background: #fff; }
+      #print-area .inv-header { border-bottom-color: #1A1512; }
+      #print-area .inv-brand,
+      #print-area .inv-brand em { color: #1A1512; }
+      #print-area .inv-sub,
+      #print-area .inv-party-label,
+      #print-area .inv-powered { color: #555555; }
+      #print-area .inv-party-detail,
+      #print-area .inv-date { color: #333333; }
+
+      /* table header: light background + dark text instead of charcoal fill */
+      #print-area .inv-table th {
+        background: #ffffff;
+        color: #1A1512;
+        border-bottom: 2px solid #1A1512;
+      }
+      #print-area .inv-table td { border-bottom-color: #cccccc; color: #1A1512; }
+      #print-area .inv-table td span { color: #555555; }
+      #print-area .inv-total-row { color: #333333; }
+      #print-area .inv-total-row.grand { color: #1A1512; border-top-color: #1A1512; }
+      #print-area .inv-sig-line { border-bottom-color: #1A1512; }
+      #print-area .inv-footer { border-top-color: #cccccc; color: #555555; }
+      #print-area .inv-emblem { height: 56px; }
     }
   </style>
 </head>
@@ -434,9 +463,12 @@
 
 <!-- HEADER -->
 <header class="au-header">
-  <div>
-    <div class="au-logo">Aur<span>elia</span> House</div>
-    <div class="au-tagline">Print on Demand · Quoting & Sales System</div>
+  <div class="au-brand-lockup">
+    <img src="icon.png" alt="Aurelia House" class="au-emblem" onerror="this.style.display='none'" />
+    <div>
+      <div class="au-logo">Aur<span>elia</span> House</div>
+      <div class="au-tagline">Print on Demand · Quoting & Sales System</div>
+    </div>
   </div>
   <div class="sheet-status">
     <span class="dot" id="sheet-dot" style="background:var(--au-gold)"></span>
@@ -462,6 +494,7 @@
     <div class="field"><label>Client Name</label><input id="q-client" placeholder="e.g. Amina Wanjiru" /></div>
     <div class="field"><label>Client Email / Phone</label><input id="q-email" placeholder="amina@email.com" /></div>
   </div>
+  <div class="field"><label>M-Pesa Transaction Code</label><input id="q-mpesa" placeholder="e.g. QGH7XYZ123" maxlength="20" oninput="this.value=this.value.toUpperCase()" /></div>
   <div class="grid-3">
     <div class="field">
       <label>Print Size</label>
@@ -639,6 +672,15 @@
   const fmt = v => 'KES ' + Math.round(v).toLocaleString('en');
   const n   = id => parseFloat(document.getElementById(id)?.value || 0) || 0;
 
+  // Unique invoice number = date (YYYYMMDD) + M-Pesa transaction code.
+  function buildInvoiceNumber(mpesa, dateObj) {
+    const d = dateObj || new Date();
+    const ymd = '' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    const code = (mpesa || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const ref = code || ('TX' + d.getTime().toString().slice(-6));
+    return 'AH-INV-' + ymd + '-' + ref;
+  }
+
   function toast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
@@ -710,9 +752,12 @@
     if (!currentQuote || currentQuote.capital === 0) { toast('Enter at least one cost variable first.'); return; }
     quoteCounter++;
     localStorage.setItem('au_qnum', quoteCounter);
+    const mpesaCode = (document.getElementById('q-mpesa').value || '').trim().toUpperCase();
     const entry = {
       id: 'QT-' + quoteCounter,
       date: new Date().toLocaleDateString('en-GB'),
+      mpesa: mpesaCode,
+      invNum: buildInvoiceNumber(mpesaCode),
       client: document.getElementById('q-client').value || 'Walk-in',
       email: document.getElementById('q-email').value || '',
       art: selectedArt ? selectedArt.name : '—',
@@ -800,14 +845,16 @@
     currentQuote = { capital: e.capital, markup: e.netProfit, vat: e.total - (e.capital + e.netProfit), total: e.total, netProfit: e.netProfit, markupPct: e.markupPct };
     document.getElementById('q-client').value = e.client;
     document.getElementById('q-email').value  = e.email;
+    document.getElementById('q-mpesa').value  = e.mpesa || '';
     selectedArt = { name: e.art, emoji: e.artEmoji || '🖼️' };
-    generateInvoice(e.id);
+    generateInvoice(e);
   }
 
   /* ── INVOICE ── */
-  function generateInvoice(refId) {
+  function generateInvoice(entry) {
     if (!currentQuote) { toast('Build a quote first.'); return; }
-    const invNum  = refId || ('AH-INV-' + Date.now().toString().slice(-6));
+    const mpesa   = ((entry && entry.mpesa) || document.getElementById('q-mpesa').value || '').trim().toUpperCase();
+    const invNum  = (entry && entry.invNum) || buildInvoiceNumber(mpesa);
     const today   = new Date().toLocaleDateString('en-GB', { year:'numeric', month:'long', day:'numeric' });
     const client  = document.getElementById('q-client').value || 'Valued Client';
     const artName = selectedArt ? selectedArt.name : 'Print Art';
@@ -818,13 +865,17 @@
 
     document.getElementById('invoice-preview').innerHTML = `
       <div class="inv-header">
-        <div>
-          <div class="inv-brand">Aur<em>elia</em> House</div>
-          <div class="inv-sub">${config.tagline}</div>
+        <div class="au-brand-lockup">
+          <img src="icon.png" alt="" class="inv-emblem" onerror="this.style.display='none'" />
+          <div>
+            <div class="inv-brand">Aur<em>elia</em> House</div>
+            <div class="inv-sub">${config.tagline}</div>
+          </div>
         </div>
         <div class="inv-meta">
           <div class="inv-number">${invNum}</div>
           <div class="inv-date">${today}</div>
+          ${mpesa ? `<div class="inv-date">M-Pesa Ref: ${mpesa}</div>` : ''}
         </div>
       </div>
       <div class="inv-parties">
